@@ -9,6 +9,7 @@ pipeline {
 
     stages {
 
+        // Stage 1: GitHub Checkout
         stage('GitHub Checkout') {
             steps {
                 echo 'Checking out source code from GitHub...'
@@ -16,6 +17,7 @@ pipeline {
             }
         }
 
+        // Stage 2: Maven Validation
         stage('Maven Validation') {
             steps {
                 echo 'Validating Maven project...'
@@ -23,28 +25,33 @@ pipeline {
             }
         }
 
+        // Stage 3: Compilation and Unit Testing
         stage('Compilation and Unit Testing') {
             steps {
                 echo 'Compiling Java code and running JUnit tests...'
                 bat 'mvn clean verify'
             }
+
             post {
                 always {
+                    echo 'Publishing JUnit test results...'
                     junit '**/target/surefire-reports/*.xml'
                 }
             }
         }
 
+        // Stage 4: SonarQube Code Analysis
         stage('SonarQube Analysis') {
             steps {
                 echo 'Starting SonarQube code analysis...'
 
-                withSonarQubeEnv('SonarQube') {
-                    bat 'mvn sonar:sonar -Dsonar.projectKey=simple-calculator -Dsonar.projectName=secondassessment'
+                withSonarQubeEnv('SonarQube-Local') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=secondassessment -Dsonar.projectName=secondassessment'
                 }
             }
         }
 
+        // Stage 5: SonarQube Quality Gate
         stage('Quality Gate') {
             steps {
                 echo 'Waiting for SonarQube Quality Gate result...'
@@ -56,9 +63,10 @@ pipeline {
         }
     }
 
+    // Final Pipeline Status
     post {
         success {
-            echo 'Build, tests and SonarQube analysis completed successfully!'
+            echo 'Build, Unit Testing and SonarQube Analysis completed successfully!'
         }
 
         failure {
