@@ -3,8 +3,8 @@ package com.Calculator_Jenkins;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class CalculatorTest {
-    private final Calculator calc = new Calculator();
+public class CalciTest {
+    private final Calci calc = new Calci();
 
     @Test
     public void testAdd() { 
